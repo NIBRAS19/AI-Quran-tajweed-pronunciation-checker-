@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tajweed AI Checker - Wireframe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Scheherazade+New:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Premium Dark Islamic Colors */
+            --bg-deep: #05130b;
+            --bg-surface: rgba(20, 40, 26, 0.4);
+            --bg-glass: rgba(255, 255, 255, 0.03);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            
+            --accent-green: #10b981;
+            --accent-gold: #d4af37;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            
+            /* Tajweed Standards */
+            --tj-ghunna: #22c55e;
+            --tj-ikhfa: #3b82f6;
+            --tj-madd: #f59e0b;
+            --tj-qalqalah: #ef4444;
+            --tj-hamzat: #a855f7;
+
+            --font-ui: 'Inter', sans-serif;
+            --font-ar: 'Scheherazade New', serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(212, 175, 55, 0.05) 0%, transparent 50%);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: var(--bg-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        /* Global Layout */
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 80px;
+            overflow-y: auto;
+        }
+
+        /* Views */
+        .view {
+            display: none;
+            padding: 24px;
+            animation: fadeIn 0.4s ease-out;
+        }
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-glass);
+            margin-bottom: 24px;
+        }
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #fff, var(--accent-gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .streak-pill {
+            background: rgba(212, 175, 55, 0.15);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: var(--accent-gold);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* RTL Arabic Styles */
+        .ar-text {
+            font-family: var(--font-ar);
+            direction: rtl;
+            font-size: 2.2rem;
+            line-height: 1.8;
+            text-align: right;
+            color: var(--text-primary);
+        }
+        .ar-text.large {
+            font-size: 2.8rem;
+            line-height: 2;
+        }
+
+        /* Tajweed Highlights */
+        span.tj-ghunna { color: var(--tj-ghunna); position: relative; }
+        span.tj-ikhfa { color: var(--tj-ikhfa); }
+        span.tj-madd { color: var(--tj-madd); }
+        span.tj-qalqalah { color: var(--tj-qalqalah); }
+        span.tj-correct { color: var(--text-primary); }
+        span.tj-wrong { color: #f87171; text-decoration: underline; text-decoration-color: #f87171; text-underline-offset: 8px; }
+
+        /* Surah Card */
+        .surah-card {
+            padding: 20px;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .surah-card:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+        .surah-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+        .surah-info p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .surah-ar {
+            font-family: var(--font-ar);
+            font-size: 1.8rem;
+            color: var(--accent-gold);
+            opacity: 0.8;
+        }
+        .progress-ring {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: 3px solid var(--border-glass);
+            border-top-color: var(--accent-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Recording Screen */
+        .record-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 60vh;
+            gap: 30px;
+        }
+        .play-verse-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-primary);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .play-verse-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        .record-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-green), #047857);
+            border: none;
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.3), inset 0 0 10px rgba(255,255,255,0.2);
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+        .record-btn:active {
+            transform: scale(0.95);
+        }
+        .record-btn::after {
+            content: '';
+            width: 30px;
+            height: 30px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .record-btn.recording::after {
+            border-radius: 4px;
+            width: 24px;
+            height: 24px;
+            background: #ef4444;
+        }
+        .record-btn.recording {
+            animation: pulse-green 1.5s infinite;
+        }
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 20px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .waveform {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            height: 40px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .waveform.active { opacity: 1; }
+        .bar {
+            width: 4px;
+            background: var(--accent-green);
+            border-radius: 4px;
+            animation: wave 1s ease-in-out infinite;
+        }
+        .bar:nth-child(2) { animation-delay: 0.1s; background: var(--accent-gold); }
+        .bar:nth-child(3) { animation-delay: 0.2s; }
+        .bar:nth-child(4) { animation-delay: 0.3s; background: var(--tj-ikhfa); }
+        .bar:nth-child(5) { animation-delay: 0.4s; }
+        @keyframes wave {
+            0%, 100% { height: 8px; }
+            50% { height: 32px; }
+        }
+
+        /* Results Screen */
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid var(--accent-green);
+            margin: 0 auto 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(16, 185, 129, 0.05);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.15);
+        }
+        .score-num { font-size: 2.5rem; font-weight: 700; color: #fff; }
+        .score-label { font-size: 0.8rem; color: var(--accent-green); text-transform: uppercase; letter-spacing: 1px; }
+        
+        .feedback-card {
+            padding: 20px;
+            margin-top: 30px;
+            position: relative;
+        }
+        .feedback-card::before {
+            content: '🤖';
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            background: var(--bg-deep);
+            font-size: 1.5rem;
+            padding: 0 10px;
+        }
+        .feedback-title {
+            font-size: 0.9rem;
+            color: var(--accent-gold);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .feedback-text {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .mistake-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        /* Action Buttons */
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: var(--accent-green);
+            color: white;
+            margin-top: 20px;
+        }
+        .btn-primary:hover {
+            background: #0ea5e9;
+            box-shadow: 0 4px 20px rgba(14, 165, 233, 0.3);
+        }
+        .btn-secondary {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-glass);
+            margin-top: 10px;
+        }
+
+        /* Bottom Nav */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: rgba(5, 19, 11, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border-glass);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0 20px;
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nav-item.active {
+            color: var(--accent-green);
+        }
+        .nav-icon {
+            font-size: 1.4rem;
+        }
+
+        /* Dashboard specific */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .stat-val {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 20px 0 12px;
+            color: var(--text-primary);
+        }
+
+        .legend-bubbles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+        .legend-bubble { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; background: var(--bg-surface); padding: 4px 10px; border-radius: 20px; }
+        .lb-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        /* Profile & Settings specific */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .profile-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-green));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.2);
+        }
+        .profile-info h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .profile-info p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-glass);
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .setting-row:hover {
+            opacity: 0.8;
+        }
+        .setting-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .setting-row:first-child {
+            padding-top: 0;
+        }
+        .setting-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .setting-icon {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+            color: var(--accent-green);
+        }
+        .setting-text h4 {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        .setting-text p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .toggle-switch.active {
+            background: var(--accent-green);
+        }
+        .toggle-slider {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: 0.3s;
+        }
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(20px);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- View: Home -->
+    <div id="view-home" class="view active">
+        <header>
+            <div class="logo">✦ Tajweed AI</div>
+            <div class="streak-pill">🔥 12 Days</div>
+        </header>
+
+        <h2 style="font-size: 1.4rem; font-weight: 500; margin-bottom: 4px;">Assalamu Alaikum, Yusuf 👋</h2>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">Continue your beautiful recitation journey.</p>
+
+        <div class="glass-panel" style="padding: 20px; margin-bottom: 24px; background: linear-gradient(145deg, rgba(16, 185, 129, 0.1), rgba(20, 40, 26, 0.4)); border-color: rgba(16, 185, 129, 0.2);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h3 style="color: var(--accent-green); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">Next Goal</h3>
+                    <p style="font-size: 1.1rem; font-weight: 600;">Complete Al-Fatiha Certificate</p>
+                </div>
+                <div class="progress-ring" style="width: 50px; height: 50px; font-size: 0.9rem;">80%</div>
+            </div>
+            <button class="btn btn-primary" onclick="navigate('record')" style="padding: 12px; margin-top: 16px;">Resume Practice</button>
+        </div>
+
+        <div class="section-title">Select Surah</div>
+        
+        <div class="glass-panel surah-card" onclick="navigate('record')">
+            <div class="surah-info">
+                <h3>01. Al-Fatiha</h3>
+                <p>The Opener • 7 Verses</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <div class="progress-ring">95%</div>
+                <div class="surah-ar">الفاتحة</div>
+            </div>
+        </div>
+
+        <div class="glass-panel surah-card" onclick="navigate('record')">
+            <div class="surah-info">
+                <h3>114. An-Nas</h3>
+                <p>The Mankind • 6 Verses</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <div class="progress-ring" style="border-top-color: var(--border-glass);">0%</div>
+                <div class="surah-ar">الناس</div>
+            </div>
+        </div>
+
+        <div class="glass-panel surah-card" onclick="navigate('record')">
+            <div class="surah-info">
+                <h3>113. Al-Falaq</h3>
+                <p>The Daybreak • 5 Verses</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <div class="progress-ring" style="border-top-color: var(--border-glass);">0%</div>
+                <div class="surah-ar">الفلق</div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- View: Record -->
+    <div id="view-record" class="view">
+        <header style="border-bottom: none; justify-content: flex-start; gap: 16px;">
+            <div onclick="navigate('home')" style="cursor: pointer; padding: 8px; background: var(--bg-surface); border-radius: 50%;">←</div>
+            <div style="flex: 1; text-align: center; margin-right: 40px;">
+                <h2 style="font-size: 1.1rem; font-weight: 600;">Al-Fatiha (Verse 2)</h2>
+                <p style="font-size: 0.8rem; color: var(--text-secondary);">Tap the mic and recite</p>
+            </div>
+        </header>
+
+        <div class="record-area">
+            
+            <div class="ar-text large" style="margin-bottom: 20px;">
+                <span>الْحَمْدُ</span> <span>لِلَّهِ</span> <span>رَبِّ</span> <span>الْعَالَمِينَ</span>
+            </div>
+
+            <button class="play-verse-btn">
+                <span>▶</span> Play Reference Audio
+            </button>
+
+            <div style="height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 30px;">
+                <div class="waveform" id="waveform">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+                
+                <button class="record-btn" id="recordBtn" onclick="toggleRecord()" style="margin-top: 20px;"></button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- View: Results -->
+    <div id="view-results" class="view">
+        <header style="border-bottom: none; justify-content: center;">
+            <h2 style="font-size: 1.2rem; font-weight: 600;">Analysis Complete</h2>
+        </header>
+
+        <div class="score-circle">
+            <div class="score-num">92</div>
+            <div class="score-label">Excellent</div>
+        </div>
+
+        <div class="glass-panel" style="padding: 30px 20px;">
+            <div class="ar-text">
+                <span class="tj-correct">الْحَمْدُ</span> 
+                <span class="tj-correct">لِلَّهِ</span> 
+                <span class="tj-wrong">رَبِّ</span> 
+                <span class="tj-madd">الْعَالَمِينَ</span>
+            </div>
+            
+            <div class="legend-bubbles">
+                <div class="legend-bubble"><div class="lb-dot" style="background:var(--text-primary)"></div>Correct</div>
+                <div class="legend-bubble"><div class="lb-dot" style="background:var(--tj-madd)"></div>Madd</div>
+                <div class="legend-bubble"><div class="lb-dot" style="background:#f87171"></div>Needs Work</div>
+            </div>
+        </div>
+
+        <div class="glass-panel feedback-card">
+            <div class="feedback-title">Feedback from AI Ustadh</div>
+            <p class="feedback-text">Masha'Allah Yusuf! Your recitation is very clear. However, pay attention to the word <b>رَبِّ (Rabbi)</b>. You missed the Shaddah (emphasis) on the letter Ba'. Also, stretch the Madd at the end of <b>الْعَالَمِينَ</b> for 2 to 4 counts.</p>
+            
+            <div class="mistake-tag">⚠️ Missed Shaddah on Ba'</div>
+        </div>
+
+        <button class="btn btn-primary" onclick="navigate('home')">Continue to Next Verse</button>
+        <button class="btn btn-secondary" onclick="navigate('record')">Try Again</button>
+    </div>
+
+
+    <!-- View: Dashboard -->
+    <div id="view-dashboard" class="view">
+        <header>
+            <h2 style="font-size: 1.4rem; font-weight: 600;">Your Progress</h2>
+            <div class="streak-pill">🔥 12 Days Streak</div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="glass-panel stat-card">
+                <div class="stat-label">Verses Practiced</div>
+                <div class="stat-val">142</div>
+            </div>
+            <div class="glass-panel stat-card">
+                <div class="stat-label">Average Score</div>
+                <div class="stat-val" style="color: var(--accent-green);">88%</div>
+            </div>
+            <div class="glass-panel stat-card">
+                <div class="stat-label">Tajweed Rules Mastered</div>
+                <div class="stat-val" style="color: var(--tj-ikhfa);">4/15</div>
+            </div>
+            <div class="glass-panel stat-card">
+                <div class="stat-label">Certificates</div>
+                <div class="stat-val" style="color: var(--text-primary);">0</div>
+            </div>
+        </div>
+
+        <div class="section-title">Tajweed Legend</div>
+        <div class="glass-panel" style="padding: 16px;">
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div class="legend-bubble" style="background: transparent; padding: 0;"><div class="lb-dot" style="background:var(--tj-ghunna)"></div>Ghunna</div>
+                    <span class="ar-text" style="font-size: 1.4rem; color: var(--tj-ghunna);">ـنّـ / ـمّـ</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div class="legend-bubble" style="background: transparent; padding: 0;"><div class="lb-dot" style="background:var(--tj-ikhfa)"></div>Ikhfa / Idgham</div>
+                    <span class="ar-text" style="font-size: 1.4rem; color: var(--tj-ikhfa);">يَنطِقُونَ</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div class="legend-bubble" style="background: transparent; padding: 0;"><div class="lb-dot" style="background:var(--tj-madd)"></div>Madd (Prolongation)</div>
+                    <span class="ar-text" style="font-size: 1.4rem; color: var(--tj-madd);">الضَّآلِّينَ</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div class="legend-bubble" style="background: transparent; padding: 0;"><div class="lb-dot" style="background:var(--tj-qalqalah)"></div>Qalqalah (Echo)</div>
+                    <span class="ar-text" style="font-size: 1.4rem; color: var(--tj-qalqalah);">يَجْعَلُ</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- View: Profile -->
+    <div id="view-profile" class="view">
+        <header>
+            <h2 style="font-size: 1.4rem; font-weight: 600;">Profile & Settings</h2>
+        </header>
+
+        <div class="glass-panel" style="padding: 20px; margin-bottom: 24px;">
+            <div class="profile-header">
+                <div class="profile-avatar">Y</div>
+                <div class="profile-info">
+                    <h3>Yusuf Ahmed</h3>
+                    <p>yusuf.ahmed@example.com</p>
+                    <div style="margin-top: 8px; display: inline-block;">
+                        <span style="background: rgba(212, 175, 55, 0.15); color: var(--accent-gold); padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; border: 1px solid rgba(212, 175, 55, 0.3);">Premium Member</span>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-secondary" style="margin-top: 0; padding: 12px;">Edit Profile</button>
+        </div>
+
+        <div class="section-title">Preferences</div>
+        <div class="glass-panel" style="padding: 20px; margin-bottom: 24px;">
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-icon">🌍</div>
+                    <div class="setting-text">
+                        <h4>App Language</h4>
+                        <p>English</p>
+                    </div>
+                </div>
+                <div style="color: var(--text-secondary); font-size: 1.2rem;">›</div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-icon">🌙</div>
+                    <div class="setting-text">
+                        <h4>Dark Mode</h4>
+                        <p>System Default</p>
+                    </div>
+                </div>
+                <div class="toggle-switch active" onclick="this.classList.toggle('active')">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-icon">🔔</div>
+                    <div class="setting-text">
+                        <h4>Practice Reminders</h4>
+                        <p>Daily at 6:00 AM</p>
+                    </div>
+                </div>
+                <div class="toggle-switch active" onclick="this.classList.toggle('active')">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">Support & About</div>
+        <div class="glass-panel" style="padding: 20px; margin-bottom: 24px;">
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-icon">❓</div>
+                    <div class="setting-text">
+                        <h4>Help Center</h4>
+                    </div>
+                </div>
+                <div style="color: var(--text-secondary); font-size: 1.2rem;">›</div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-icon">📄</div>
+                    <div class="setting-text">
+                        <h4>Terms of Service</h4>
+                    </div>
+                </div>
+                <div style="color: var(--text-secondary); font-size: 1.2rem;">›</div>
+            </div>
+            <div class="setting-row">
+                <div class="setting-info">
+                    <div class="setting-icon">🔒</div>
+                    <div class="setting-text">
+                        <h4>Privacy Policy</h4>
+                    </div>
+                </div>
+                <div style="color: var(--text-secondary); font-size: 1.2rem;">›</div>
+            </div>
+        </div>
+
+        <button class="btn" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3);">Sign Out</button>
+    </div>
+
+
+    <!-- Bottom Navigation -->
+    <nav class="nav-bar">
+        <div class="nav-item active" onclick="navigate('home', this)">
+            <div class="nav-icon">🏠</div>
+            <span>Home</span>
+        </div>
+        <div class="nav-item" onclick="navigate('record', this)">
+            <div class="nav-icon">🎙️</div>
+            <span>Practice</span>
+        </div>
+        <div class="nav-item" onclick="navigate('dashboard', this)">
+            <div class="nav-icon">📈</div>
+            <span>Progress</span>
+        </div>
+        <div class="nav-item" onclick="navigate('profile', this)">
+            <div class="nav-icon">👤</div>
+            <span>Profile</span>
+        </div>
+    </nav>
+</div>
+
+<script>
+    // Navigation Logic
+    function navigate(viewId, navElement) {
+        // Hide all views
+        document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+        // Show target view
+        document.getElementById('view-' + viewId).classList.add('active');
+        
+        // Update nav active state if clicked from navbar
+        if (navElement) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            navElement.classList.add('active');
+        } else {
+            // Auto-update nav if navigated via button
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            if(viewId === 'home') document.querySelectorAll('.nav-item')[0].classList.add('active');
+            if(viewId === 'record') document.querySelectorAll('.nav-item')[1].classList.add('active');
+            if(viewId === 'results') document.querySelectorAll('.nav-item')[1].classList.add('active'); // keep practice active
+            if(viewId === 'dashboard') document.querySelectorAll('.nav-item')[2].classList.add('active');
+            if(viewId === 'profile') document.querySelectorAll('.nav-item')[3].classList.add('active');
+        }
+
+        // Reset tracking button just in case
+        if(viewId === 'record') {
+            document.getElementById('recordBtn').classList.remove('recording');
+            document.getElementById('waveform').classList.remove('active');
+        }
+    }
+
+    // Recording Logic Simulator
+    let isRecording = false;
+    function toggleRecord() {
+        const btn = document.getElementById('recordBtn');
+        const waveform = document.getElementById('waveform');
+        
+        isRecording = !isRecording;
+        
+        if (isRecording) {
+            btn.classList.add('recording');
+            waveform.classList.add('active');
+            
+            // Simulate processing after 3 seconds
+            setTimeout(() => {
+                if (isRecording) {
+                    toggleRecord(); // stop recording
+                    // show loading simulation (alert substituted with smooth navigate for wireframe context)
+                    setTimeout(() => {
+                        navigate('results');
+                    }, 500);
+                }
+            }, 3000);
+        } else {
+            btn.classList.remove('recording');
+            waveform.classList.remove('active');
+        }
+    }
+</script>
+
+</body>
+</html>
